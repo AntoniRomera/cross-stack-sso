@@ -16,7 +16,7 @@ RUN dotnet publish src/DotnetApp/DotnetApp.csproj \
     /p:UseAppHost=false
 
 # ---- runtime stage ----
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 
 # Run as the non-root user shipped in the aspnet image.
