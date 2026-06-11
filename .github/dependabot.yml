@@ -4,23 +4,44 @@ updates:
     directory: "/dotnet-app/src/DotnetApp"
     schedule:
       interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      dotnet-app:
+        patterns: ["*"]
   - package-ecosystem: nuget
     directory: "/dotnet-app/tests/DotnetApp.Tests"
     schedule:
       interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      dotnet-tests:
+        patterns: ["*"]
   - package-ecosystem: maven
     directory: "/java-app"
     schedule:
       interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      java:
+        patterns: ["*"]
   - package-ecosystem: docker
     directory: "/dotnet-app"
     schedule:
       interval: weekly
+    groups:
+      docker-dotnet:
+        patterns: ["*"]
   - package-ecosystem: docker
     directory: "/java-app"
     schedule:
       interval: weekly
+    groups:
+      docker-java:
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
