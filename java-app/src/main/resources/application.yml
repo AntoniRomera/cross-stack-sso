@@ -31,10 +31,12 @@ spring:
             redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
         provider:
           keycloak:
-            # issuer-uri is the browser-facing issuer; Spring fetches the
-            # discovery document from the internal base via the explicit URIs
-            # below so back-channel calls stay inside the compose network.
-            issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8080/realms/portfolio}
+            # NOTE: do NOT set issuer-uri here. With issuer-uri present Spring
+            # performs OIDC discovery at startup against the browser-facing
+            # issuer (localhost), which is unreachable from inside the compose
+            # network and crashes the app. Instead we declare every endpoint
+            # explicitly: the browser-facing authorization-uri plus internal
+            # (back-channel) token/jwks/userinfo URIs. No startup discovery.
             authorization-uri: ${KEYCLOAK_ISSUER:http://localhost:8080/realms/portfolio}/protocol/openid-connect/auth
             token-uri: ${KEYCLOAK_INTERNAL_BASE:http://keycloak:8080}/realms/${KEYCLOAK_REALM:portfolio}/protocol/openid-connect/token
             jwk-set-uri: ${KEYCLOAK_INTERNAL_BASE:http://keycloak:8080}/realms/${KEYCLOAK_REALM:portfolio}/protocol/openid-connect/certs
