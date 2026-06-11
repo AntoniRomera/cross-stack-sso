@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- build stage ----
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 # Restore first (better layer caching) using only the project file.
@@ -16,7 +16,7 @@ RUN dotnet publish src/DotnetApp/DotnetApp.csproj \
     /p:UseAppHost=false
 
 # ---- runtime stage ----
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 
 # Run as the non-root user shipped in the aspnet image.
