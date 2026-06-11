@@ -8,6 +8,14 @@
 ![Docker](https://img.shields.io/badge/Docker-compose-2496ED)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
+## Screenshots
+
+Captured from the running `docker compose` stack — log in once at Keycloak, then the Spring Boot app shows your OIDC claims **without a second login** (true SSO):
+
+| 1 · Keycloak login (OIDC IdP) | 2 · ASP.NET Core 8 app | 3 · Java claims — signed in via SSO |
+|---|---|---|
+| ![Keycloak login](docs/keycloak-login.png) | ![.NET app home](docs/dotnet-home.png) | ![Java claims view](docs/java-claims.png) |
+
 ## Why
 
 SSO across heterogeneous stacks is a real enterprise need and a common interview topic. This repo shows it end-to-end with idiomatic code on both platforms — not pseudo-code — and runs with a single `docker compose up`.
