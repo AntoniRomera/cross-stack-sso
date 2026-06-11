@@ -1,0 +1,37 @@
+@page
+@model DotnetApp.Pages.IndexModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<section class="hero">
+    <h1>ASP.NET Core 8 — Cross-Stack SSO</h1>
+    <p>
+        This is the <strong>.NET</strong> half of a single sign-on demo. It logs
+        in against Keycloak (OIDC), shows your claims, and calls the
+        <strong>Java</strong> resource server with your access token.
+    </p>
+
+    @if (Model.IsAuthenticated)
+    {
+        <p class="ok">You are signed in as <strong>@Model.DisplayName</strong>.</p>
+        <div class="actions">
+            <a class="btn primary" asp-page="/Claims">View my claims</a>
+            <a class="btn" asp-page="/CallJavaApi">Call the Java API</a>
+            <a class="btn" asp-page="/Logout">Single logout</a>
+        </div>
+        <p class="hint">
+            Open the Java app at
+            <a href="http://localhost:8081" target="_blank" rel="noopener">http://localhost:8081</a>
+            in the same browser — you'll already be authenticated (true SSO).
+        </p>
+    }
+    else
+    {
+        <p>You are not signed in.</p>
+        <div class="actions">
+            <a class="btn primary" asp-page="/Login">Login with Keycloak</a>
+        </div>
+        <p class="hint">Demo user: <code>demo</code> / <code>demo</code> (LOCAL DEMO ONLY).</p>
+    }
+</section>

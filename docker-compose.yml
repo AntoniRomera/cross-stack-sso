@@ -1,0 +1,144 @@
+# Cross-Stack SSO — Keycloak + Postgres + .NET 8 + Spring Boot 3
+#
+# All credentials come from .env (clearly-marked LOCAL DEMO values).
+# Compose spec: no top-level `version:` key (it is obsolete).
+#
+# Issuer/host handling (the central SSO correctness detail):
+#   - Browser reaches Keycloak at  http://localhost:8080
+#   - Containers reach Keycloak at http://keycloak:8080
+#   - KC_HOSTNAME is pinned to the browser URL so the OIDC `issuer` and all
+#     front-channel URLs = http://localhost:8080/realms/portfolio.
+#   - Apps validate that issuer, but perform back-channel calls (discovery,
+#     token, JWKS) against http://keycloak:8080 inside the compose network.
+
+services:
+  postgres:
+    image: postgres:16.6-alpine
+    container_name: css-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - css
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.6.2
+    container_name: css-keycloak
+    command: ["start-dev", "--import-realm"]
+    environment:
+      # Bootstrap admin (LOCAL DEMO ONLY)
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      # Database
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      KC_DB_USERNAME: ${POSTGRES_USER}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      # Hostname v2 (Keycloak 26): pin front-channel/issuer to the browser URL,
+      # let back-channel resolve dynamically to whatever host the app used.
+      KC_HOSTNAME: http://localhost:8080
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+      # Health/metrics on the management port (9000)
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro
+    healthcheck:
+      # Keycloak 26 ships no curl/wget in the image; use the bundled JVM
+      # to probe the management health endpoint on port 9000.
+      test:
+        - "CMD-SHELL"
+        - >-
+          exec 3<>/dev/tcp/localhost/9000;
+          echo -e 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3;
+          grep -q '200 OK' <&3
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - css
+
+  dotnet-app:
+    build:
+      context: ./dotnet-app
+      dockerfile: Dockerfile
+    container_name: css-dotnet-app
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      # OIDC config (back-channel authority vs validated issuer split)
+      Keycloak__Issuer: ${KEYCLOAK_ISSUER}
+      Keycloak__InternalBase: ${KEYCLOAK_INTERNAL_BASE}
+      Keycloak__Realm: ${KEYCLOAK_REALM}
+      Keycloak__ClientId: ${DOTNET_CLIENT_ID}
+      Keycloak__ClientSecret: ${DOTNET_CLIENT_SECRET}
+      JavaApi__BaseUrl: http://java-app:8080
+    ports:
+      - "5000:8080"
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - >-
+          exec 3<>/dev/tcp/localhost/8080;
+          echo -e 'GET /healthz HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3;
+          grep -q '200' <&3
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      - css
+
+  java-app:
+    build:
+      context: ./java-app
+      dockerfile: Dockerfile
+    container_name: css-java-app
+    environment:
+      KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER}
+      KEYCLOAK_INTERNAL_BASE: ${KEYCLOAK_INTERNAL_BASE}
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM}
+      JAVA_CLIENT_ID: ${JAVA_CLIENT_ID}
+      JAVA_CLIENT_SECRET: ${JAVA_CLIENT_SECRET}
+    ports:
+      - "8081:8080"
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - >-
+          exec 3<>/dev/tcp/localhost/8080;
+          echo -e 'GET /actuator/health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3;
+          grep -q '200' <&3
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 30s
+    networks:
+      - css
+
+volumes:
+  pgdata:
+
+networks:
+  css:
+    driver: bridge

@@ -1,0 +1,42 @@
+@{
+    var isAuth = User?.Identity?.IsAuthenticated ?? false;
+    var name = User?.Identity?.Name;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Cross-Stack SSO (.NET)</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <span class="badge dotnet">.NET 8</span>
+            <strong>Cross-Stack SSO</strong>
+        </div>
+        <nav>
+            <a asp-page="/Index">Home</a>
+            <a asp-page="/Claims">Claims</a>
+            <a asp-page="/CallJavaApi">Call Java API</a>
+            @if (isAuth)
+            {
+                <span class="who">@name</span>
+                <a class="btn" asp-page="/Logout">Logout</a>
+            }
+            else
+            {
+                <a class="btn" asp-page="/Login">Login</a>
+            }
+        </nav>
+    </header>
+    <main>
+        @RenderBody()
+    </main>
+    <footer>
+        <span>Keycloak OIDC · ASP.NET Core 8 · Spring Boot 3</span>
+        <span class="warn">LOCAL DEMO — demo/demo</span>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Claims — Cross-Stack SSO (Java)</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}"/>
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">
+        <span class="badge java">Java 21</span>
+        <strong>Cross-Stack SSO</strong>
+    </div>
+    <nav>
+        <a th:href="@{/}">Home</a>
+        <a th:href="@{/claims}">Claims</a>
+        <span class="who" th:text="${username}">user</span>
+        <form th:action="@{/logout}" method="post" style="display:inline">
+            <button class="btn" type="submit">Logout</button>
+        </form>
+    </nav>
+</header>
+<main>
+    <section>
+        <h1>Your claims (Java view)</h1>
+        <p>These OIDC claims came from the ID token Keycloak issued to this app.</p>
+        <table class="claims">
+            <thead>
+            <tr><th>Claim</th><th>Value</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="entry : ${claims}">
+                <td><code th:text="${entry.key}">claim</code></td>
+                <td th:text="${entry.value}">value</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+<footer>
+    <span>Keycloak OIDC · Spring Boot 3 · ASP.NET Core 8</span>
+    <span class="warn">LOCAL DEMO — demo/demo</span>
+</footer>
+</body>
+</html>

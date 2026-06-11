@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>DotnetApp</RootNamespace>
+    <AssemblyName>DotnetApp</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- OIDC middleware version is pinned to the net8.0 shared framework. -->
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="8.0.11" />
+  </ItemGroup>
+
+</Project>

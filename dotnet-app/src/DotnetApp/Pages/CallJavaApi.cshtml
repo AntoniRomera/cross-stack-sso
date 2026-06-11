@@ -1,0 +1,52 @@
+@page
+@model DotnetApp.Pages.CallJavaApiModel
+@{
+    ViewData["Title"] = "Call Java API";
+}
+<section>
+    <h1>Cross-stack call: .NET → Java</h1>
+    <p>
+        This posts your Keycloak <strong>access token</strong> as a
+        <code>Bearer</code> credential to the Java resource server's
+        <code>GET /api/profile</code>. A successful response proves both stacks
+        trust the same Keycloak-issued JWT.
+    </p>
+
+    <form method="post">
+        <button class="btn primary" type="submit">Call /api/profile</button>
+    </form>
+
+    @if (Model.Result is not null)
+    {
+        if (Model.Result.Ok && Model.Result.Profile is not null)
+        {
+            <div class="ok-box">
+                <h2>Java responded</h2>
+                <p>@Model.Result.Profile.Summarize()</p>
+                <dl class="kv">
+                    <dt>subject</dt><dd>@Model.Result.Profile.Subject</dd>
+                    <dt>username</dt><dd>@Model.Result.Profile.Username</dd>
+                    <dt>email</dt><dd>@(Model.Result.Profile.Email ?? "—")</dd>
+                    <dt>issuer</dt><dd>@(Model.Result.Profile.Issuer ?? "—")</dd>
+                    <dt>roles</dt><dd>@string.Join(", ", Model.Result.Profile.Roles)</dd>
+                    <dt>scopes</dt><dd>@string.Join(", ", Model.Result.Profile.Scopes)</dd>
+                </dl>
+            </div>
+        }
+        else
+        {
+            <div class="err-box">
+                <h2>Call failed</h2>
+                <p>@Model.Result.Error</p>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.Result.RawBody))
+        {
+            <details>
+                <summary>Raw response body</summary>
+                <pre>@Model.Result.RawBody</pre>
+            </details>
+        }
+    }
+</section>

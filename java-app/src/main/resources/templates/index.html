@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Home — Cross-Stack SSO (Java)</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}"/>
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">
+        <span class="badge java">Java 21</span>
+        <strong>Cross-Stack SSO</strong>
+    </div>
+    <nav>
+        <a th:href="@{/}">Home</a>
+        <a th:href="@{/claims}">Claims</a>
+        <span th:if="${authenticated}" class="who" th:text="${username}">user</span>
+        <form th:if="${authenticated}" th:action="@{/logout}" method="post" style="display:inline">
+            <button class="btn" type="submit">Logout</button>
+        </form>
+        <a th:unless="${authenticated}" class="btn" th:href="@{/oauth2/authorization/keycloak}">Login</a>
+    </nav>
+</header>
+<main>
+    <section class="hero">
+        <h1>Spring Boot 3 — Cross-Stack SSO</h1>
+        <p>
+            This is the <strong>Java</strong> half of the demo. It is both an
+            OAuth2 <strong>resource server</strong> (<code>GET /api/profile</code>,
+            called by the .NET app) and an OIDC-login web app sharing the same
+            Keycloak SSO session.
+        </p>
+
+        <div th:if="${authenticated}">
+            <p class="ok">You are signed in as <strong th:text="${username}">user</strong>.</p>
+            <div class="actions">
+                <a class="btn primary" th:href="@{/claims}">View my claims</a>
+            </div>
+            <p class="hint">
+                Open the .NET app at
+                <a href="http://localhost:5000" target="_blank" rel="noopener">http://localhost:5000</a>
+                in the same browser — you're already authenticated (true SSO).
+            </p>
+        </div>
+        <div th:unless="${authenticated}">
+            <p>You are not signed in.</p>
+            <div class="actions">
+                <a class="btn primary" th:href="@{/oauth2/authorization/keycloak}">Login with Keycloak</a>
+            </div>
+            <p class="hint">Demo user: <code>demo</code> / <code>demo</code> (LOCAL DEMO ONLY).</p>
+        </div>
+    </section>
+</main>
+<footer>
+    <span>Keycloak OIDC · Spring Boot 3 · ASP.NET Core 8</span>
+    <span class="warn">LOCAL DEMO — demo/demo</span>
+</footer>
+</body>
+</html>

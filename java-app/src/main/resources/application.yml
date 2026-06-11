@@ -1,0 +1,61 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: java-app
+  thymeleaf:
+    cache: false
+  security:
+    oauth2:
+      # --- Resource server (validates JWTs on /api/**) ---
+      # The browser-facing issuer is what the token's `iss` carries and what we
+      # validate against. But the JWKS (signing keys) must be fetched from the
+      # container-reachable host, so we split issuer-uri / jwk-set-uri.
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8080/realms/portfolio}
+          jwk-set-uri: ${KEYCLOAK_INTERNAL_BASE:http://keycloak:8080}/realms/${KEYCLOAK_REALM:portfolio}/protocol/openid-connect/certs
+      # --- OAuth2 client (browser SSO login for the web views) ---
+      client:
+        registration:
+          keycloak:
+            client-id: ${JAVA_CLIENT_ID:java-app}
+            client-secret: ${JAVA_CLIENT_SECRET:java-app-local-demo-secret}
+            authorization-grant-type: authorization_code
+            scope:
+              - openid
+              - profile
+              - email
+              - roles
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+        provider:
+          keycloak:
+            # issuer-uri is the browser-facing issuer; Spring fetches the
+            # discovery document from the internal base via the explicit URIs
+            # below so back-channel calls stay inside the compose network.
+            issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8080/realms/portfolio}
+            authorization-uri: ${KEYCLOAK_ISSUER:http://localhost:8080/realms/portfolio}/protocol/openid-connect/auth
+            token-uri: ${KEYCLOAK_INTERNAL_BASE:http://keycloak:8080}/realms/${KEYCLOAK_REALM:portfolio}/protocol/openid-connect/token
+            jwk-set-uri: ${KEYCLOAK_INTERNAL_BASE:http://keycloak:8080}/realms/${KEYCLOAK_REALM:portfolio}/protocol/openid-connect/certs
+            user-info-uri: ${KEYCLOAK_INTERNAL_BASE:http://keycloak:8080}/realms/${KEYCLOAK_REALM:portfolio}/protocol/openid-connect/userinfo
+            user-name-attribute: preferred_username
+
+# Application-specific config consumed by SecurityConfig (role mapping).
+app:
+  keycloak:
+    client-id: ${JAVA_CLIENT_ID:java-app}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  level:
+    org.springframework.security: INFO

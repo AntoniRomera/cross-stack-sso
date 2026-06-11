@@ -1,0 +1,23 @@
+# Test profile: keeps the security wiring real but removes any need to reach a
+# live Keycloak during the build.
+#
+#  - The resource-server uses an explicit (dummy) jwk-set-uri instead of an
+#    issuer-uri, so Spring does NOT perform OIDC discovery at startup. The test
+#    also supplies its own @Primary JwtDecoder bean (see SecurityConfigTest), so
+#    this URL is never actually contacted.
+#  - The OAuth2 *client* ClientRegistrationRepository is built by hand in the
+#    test (see SecurityConfigTest.TestBeans) so Boot's auto-config backs off and
+#    performs no discovery either.
+server:
+  port: 0
+
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:0/realms/portfolio/protocol/openid-connect/certs
+
+app:
+  keycloak:
+    client-id: java-app

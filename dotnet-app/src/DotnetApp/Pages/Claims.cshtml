@@ -1,0 +1,23 @@
+@page
+@model DotnetApp.Pages.ClaimsModel
+@{
+    ViewData["Title"] = "Claims";
+}
+<section>
+    <h1>Your claims (.NET view)</h1>
+    <p>These claims came from the ID/access tokens Keycloak issued to this app.</p>
+    <table class="claims">
+        <thead>
+            <tr><th>Type</th><th>Value</th></tr>
+        </thead>
+        <tbody>
+        @foreach (var claim in Model.Claims)
+        {
+            <tr>
+                <td><code>@claim.Type</code></td>
+                <td>@claim.Value</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</section>
