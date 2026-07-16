@@ -10,7 +10,7 @@
 
   <ItemGroup>
     <!-- OIDC middleware version is pinned to the net8.0 shared framework. -->
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="8.0.11" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="8.0.29" />
   </ItemGroup>
 
 </Project>
